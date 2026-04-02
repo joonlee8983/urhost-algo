@@ -1,0 +1,11 @@
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+
+# Temp files
+*.tmp
+*.bak
+.concierge-prompt-tmp.md

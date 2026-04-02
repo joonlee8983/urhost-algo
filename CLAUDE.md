@@ -4,12 +4,14 @@ AI Concierge message generation algorithm for Airbnb hosting. Tests and refines 
 
 ## What This Project Does
 
-Takes pasted Airbnb guest conversations, runs them through the concierge algorithm in an isolated interactive Claude session, and produces a suggested reply. Supports natural conversational refinement (ask why, give feedback, regenerate) and automatic algorithm improvement based on session feedback.
+Takes pasted Airbnb guest conversations, runs them through the concierge algorithm, and produces a suggested reply. Supports natural conversational refinement (ask why, give feedback, regenerate) and automatic algorithm improvement based on session feedback.
 
 ## Architecture
 
-- **`prompts/`** - System prompts: the concierge algorithm and the session wrapper
-- **`skills/`** - Claude Code skills for running and refining the algorithm
+- **`prompts/concierge-system-prompt.md`** - Concierge identity and core philosophy
+- **`.claude/rules/concierge/`** - Operational rules (voice, principles, escalation, etc.) — auto-loaded by Claude Code
+- **`.claude/commands/`** - Slash commands (`/generate-message`, `/refine-algorithm`)
+- **`scripts/`** - Browser console scripts (Airbnb conversation extractor)
 - **`docs/`** - Feedback log, design specs, and plans
 
 ## How to Run
@@ -25,11 +27,18 @@ Takes pasted Airbnb guest conversations, runs them through the concierge algorit
 /refine-algorithm
 ```
 
+## Extracting Conversations from Airbnb
+
+1. Open a conversation at `airbnb.com/hosting/messages/<id>`
+2. Open browser console (Cmd+Option+J)
+3. Paste contents of `scripts/airbnb-extract.js` and hit Enter
+4. Enter your host name when prompted
+5. Conversation is copied to clipboard
+
 ## Key Rules
 
-- Each `/generate-message` invocation launches a fresh, isolated `claude` session with `--bare` flag
-- No memory, hooks, or plugins bleed between sessions
-- The concierge prompt in `prompts/concierge-system-prompt.md` is the source of truth for the algorithm
-- Template variables are extracted from the conversation or asked from the user before each run
+- The concierge prompt in `prompts/concierge-system-prompt.md` defines the identity
+- Operational rules in `.claude/rules/concierge/` are auto-loaded and define behavior
+- `/generate-message` runs in the current session — no subprocess, no isolation needed
 - Feedback from each session is logged to `docs/feedback-log.md`
-- Algorithm refinements are proposed conversationally and require user approval before applying
+- Algorithm refinements edit the rule files and require user approval
